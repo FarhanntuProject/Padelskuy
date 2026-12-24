@@ -1,0 +1,27 @@
+# Taruh di repo GitHub sebagai .github/workflows/buat-apk.yml, dan unggah Padelskuy-Android.zip di halaman utama repo.
+name: Buat APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Padelskuy-Android.zip', '.github/workflows/buat-apk.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Buka zip
+        run: unzip -q Padelskuy-Android.zip
+      - name: Buat APK tes
+        working-directory: Padelskuy-Android/android
+        run: bash ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Padelskuy-tes
+          path: Padelskuy-Android/android/app/build/outputs/apk/debug/app-debug.apk
